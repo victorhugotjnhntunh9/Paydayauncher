@@ -1,20 +1,26 @@
 package com.payday.launcher
 
 import android.app.Activity
-import android.app.DownloadManager
+import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.Environment
+import android.provider.MediaStore
+import android.util.Base64
 import android.webkit.CookieManager
 import android.webkit.DownloadListener
+import android.webkit.JavascriptInterface
 import android.webkit.URLUtil
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
+import java.io.File
+import java.io.FileOutputStream
 
 class MainActivity : Activity() {
     private lateinit var webView: WebView
@@ -33,6 +39,7 @@ class MainActivity : Activity() {
             allowFileAccess = true
             allowContentAccess = true
         }
+        webView.addJavascriptInterface(AndroidDownloadBridge(this), "AndroidBridge")
         CookieManager.getInstance().setAcceptCookie(true)
         webView.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
@@ -52,15 +59,15 @@ class MainActivity : Activity() {
         webView.webChromeClient = WebChromeClient()
         webView.setDownloadListener(DownloadListener { url, userAgent, contentDisposition, mimeType, _ ->
             try {
-                val request = DownloadManager.Request(Uri.parse(url))
+                val request = android.app.DownloadManager.Request(Uri.parse(url))
                     .setMimeType(mimeType)
                     .addRequestHeader("User-Agent", userAgent)
-                    .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                    .setNotificationVisibility(android.app.DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
                     .setDestinationInExternalPublicDir(
                         Environment.DIRECTORY_DOWNLOADS,
                         URLUtil.guessFileName(url, contentDisposition, mimeType)
                     )
-                (getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager).enqueue(request)
+                (getSystemService(Context.DOWNLOAD_SERVICE) as android.app.DownloadManager).enqueue(request)
                 Toast.makeText(this, "Download iniciado.", Toast.LENGTH_SHORT).show()
             } catch (_: Exception) {
                 Toast.makeText(this, "Falha ao iniciar o download.", Toast.LENGTH_LONG).show()
@@ -69,6 +76,42 @@ class MainActivity : Activity() {
 
         if (savedInstanceState == null) webView.loadUrl("file:///android_asset/ai_studio_code.html")
         else webView.restoreState(savedInstanceState)
+    }
+
+    private class AndroidDownloadBridge(private val activity: Activity) {
+        @JavascriptInterface
+        fun saveFile(fileName: String, mimeType: String, base64Data: String) {
+            activity.runOnUiThread {
+                try {
+                    val safeName = fileName.substringAfterLast('/').substringAfterLast('\\')
+                    val bytes = Base64.decode(base64Data, Base64.DEFAULT)
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        val values = ContentValues().apply {
+                            put(MediaStore.MediaColumns.DISPLAY_NAME, safeName)
+                            put(MediaStore.MediaColumns.MIME_TYPE, mimeType)
+                            put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
+                            put(MediaStore.MediaColumns.IS_PENDING, 1)
+                        }
+                        val resolver = activity.contentResolver
+                        val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+                            ?: throw IllegalStateException("Não foi possível criar o arquivo.")
+                        resolver.openOutputStream(uri)?.use { it.write(bytes) }
+                            ?: throw IllegalStateException("Não foi possível gravar o arquivo.")
+                        values.clear()
+                        values.put(MediaStore.MediaColumns.IS_PENDING, 0)
+                        resolver.update(uri, values, null, null)
+                    } else {
+                        val dir = activity.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)
+                            ?: throw IllegalStateException("Pasta Downloads indisponível.")
+                        dir.mkdirs()
+                        FileOutputStream(File(dir, safeName)).use { it.write(bytes) }
+                    }
+                    Toast.makeText(activity, "Salvo em Downloads: $safeName", Toast.LENGTH_LONG).show()
+                } catch (_: Exception) {
+                    Toast.makeText(activity, "Falha ao salvar o arquivo.", Toast.LENGTH_LONG).show()
+                }
+            }
+        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
