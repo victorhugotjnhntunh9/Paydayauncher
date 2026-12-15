@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
+import android.provider.DocumentsContract
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -24,6 +25,7 @@ import java.io.FileOutputStream
 
 class MainActivity : Activity() {
     private lateinit var webView: WebView
+    private val folderPickerRequest = 4102
 
     @Suppress("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -78,7 +80,27 @@ class MainActivity : Activity() {
         else webView.restoreState(savedInstanceState)
     }
 
-    private class AndroidDownloadBridge(private val activity: Activity) {
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == folderPickerRequest && resultCode == RESULT_OK) {
+            val uri = data?.data ?: return
+            val flags = data.flags and (Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+            try { contentResolver.takePersistableUriPermission(uri, flags) } catch (_: Exception) { }
+            getSharedPreferences("payday_launcher", Context.MODE_PRIVATE).edit().putString("game_tree_uri", uri.toString()).apply()
+            val quotedUri = org.json.JSONObject.quote(uri.toString())
+            webView.evaluateJavascript("window.onGameFolderSelected && window.onGameFolderSelected($quotedUri)", null)
+        }
+    }
+
+    private class AndroidDownloadBridge(private val activity: MainActivity) {
+        @JavascriptInterface
+        fun pickGameFolder() {
+            val intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).apply {
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
+            }
+            activity.startActivityForResult(intent, activity.folderPickerRequest)
+        }
+
         @JavascriptInterface
         fun saveFile(fileName: String, mimeType: String, base64Data: String) {
             activity.runOnUiThread {
