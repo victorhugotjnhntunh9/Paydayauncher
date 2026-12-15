@@ -1313,6 +1313,21 @@
 
       <!-- ABA 3: COMPARATIVO WINLATOR / GAMEHUB -->
       <section id="tab-emulators" class="tab-panel">
+        <div class="card" style="border-color:rgba(0,180,255,.38);">
+          <div class="card-header"><div class="card-title">Preparar PAYDAY 2 v1.143.246</div><span class="badge-chip">Winlator + GameHub</span></div>
+          <p style="color:var(--text-muted);font-size:.86rem;margin-bottom:14px;">Escolha o ambiente e, quando o jogo estiver extraído, autorize o acesso à pasta dele.</p>
+          <div class="controls-grid">
+            <div class="control-box full"><label class="control-label" for="emulatorChoice">Emulador selecionado</label>
+              <select id="emulatorChoice"><option value="both">Usar Winlator e GameHub</option><option value="winlator">Winlator</option><option value="gamehub">GameHub</option></select>
+              <span class="control-hint">A seleção organiza o perfil exportado; não inicia o jogo automaticamente.</span>
+            </div>
+            <div class="control-box full"><div class="control-label">Pasta do PAYDAY 2</div>
+              <button type="button" class="btn-ghost" id="btnChooseGameFolder" style="justify-content:center;">Selecionar pasta do jogo</button>
+              <div id="gameFolderStatus" class="control-hint">Nenhuma pasta selecionada. Faça isso depois de extrair o jogo.</div>
+            </div>
+          </div>
+          <div class="disclaimer-banner" style="margin-top:14px;"><div><strong>Importante:</strong> o Android só concede acesso à pasta escolhida. Ainda vamos verificar os arquivos reais antes de aplicar alterações. Selecionar a pasta não altera configurações do emulador nem executa o EXE.</div></div>
+        </div>
         <div class="card">
           <div class="card-header">
             <div class="card-title">
@@ -1963,6 +1978,28 @@
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
         showToast(`Arquivo ${filename} preparado para baixar!`);
+      });
+
+      // Preparação dos ambientes Android (Winlator / GameHub)
+      const emulatorChoice = document.getElementById('emulatorChoice');
+      const gameFolderStatus = document.getElementById('gameFolderStatus');
+      if (emulatorChoice) {
+        emulatorChoice.value = localStorage.getItem('payday2_emulator_choice') || 'both';
+        emulatorChoice.addEventListener('change', () => {
+          localStorage.setItem('payday2_emulator_choice', emulatorChoice.value);
+          showToast('Emulador preferido atualizado.');
+        });
+      }
+      window.onGameFolderSelected = (uri) => {
+        gameFolderStatus.textContent = 'Pasta autorizada pelo Android: ' + uri;
+        localStorage.setItem('payday2_game_tree_uri', uri);
+        showToast('Acesso à pasta concedido. Ainda vamos verificar os arquivos do jogo.');
+      };
+      const savedTree = localStorage.getItem('payday2_game_tree_uri');
+      if (savedTree && gameFolderStatus) gameFolderStatus.textContent = 'Pasta anteriormente autorizada: ' + savedTree;
+      document.getElementById('btnChooseGameFolder')?.addEventListener('click', () => {
+        if (window.AndroidBridge && typeof window.AndroidBridge.pickGameFolder === 'function') window.AndroidBridge.pickGameFolder();
+        else showToast('O seletor de pasta funciona na versão Android do launcher.');
       });
 
       // Inicializa interface
