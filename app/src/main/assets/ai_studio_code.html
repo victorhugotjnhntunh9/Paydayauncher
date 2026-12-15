@@ -1921,16 +1921,32 @@
       document.getElementById('btnDownloadConfig').addEventListener('click', () => {
         const isJson = currentExportFormat === 'json';
         const content = buildExportContent(currentExportFormat);
-        const blob = new Blob([content], { type: isJson ? 'application/json' : 'text/plain;charset=utf-8' });
+        const filename = isJson ? 'payday2_launcher_perfil.json' : 'payday2_launcher_resumo.txt';
+        const mimeType = isJson ? 'application/json' : 'text/plain;charset=utf-8';
+
+        // Android WebView does not reliably download blob: URLs. Use the native bridge.
+        if (window.AndroidBridge && typeof window.AndroidBridge.saveFile === 'function') {
+          try {
+            const base64 = btoa(unescape(encodeURIComponent(content)));
+            window.AndroidBridge.saveFile(filename, mimeType, base64);
+            showToast('Arquivo enviado para a pasta Downloads do Android.');
+            return;
+          } catch (error) {
+            showToast('Não foi possível salvar o arquivo no Android.');
+            return;
+          }
+        }
+
+        const blob = new Blob([content], { type: mimeType });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = isJson ? 'payday2_launcher_perfil.json' : 'payday2_launcher_resumo.txt';
+        a.download = filename;
         document.body.appendChild(a);
         a.click();
         a.remove();
-        URL.revokeObjectURL(url);
-        showToast(`Arquivo ${a.download} baixado!`);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(`Arquivo ${filename} preparado para baixar!`);
       });
 
       // Inicializa interface
