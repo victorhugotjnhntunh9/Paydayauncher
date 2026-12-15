@@ -1,0 +1,1941 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PAYDAY 2 LAUNCHER — Painel de Desempenho & Configuração</title>
+  <style>
+    :root {
+      --bg-base: #070a10;
+      --bg-panel: #0f141f;
+      --bg-card: #151c2b;
+      --bg-card-hover: #1a2336;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(0, 180, 255, 0.35);
+      --crimenet: #00b4ff;
+      --crimenet-glow: rgba(0, 180, 255, 0.28);
+      --heist-red: #e11d48;
+      --heist-red-glow: rgba(225, 29, 72, 0.3);
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --transition: 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(0, 180, 255, 0.09), transparent 38%),
+        radial-gradient(circle at 85% 90%, rgba(225, 29, 72, 0.08), transparent 40%),
+        linear-gradient(rgba(255, 255, 255, 0.015) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding-bottom: 32px;
+    }
+
+    /* Header Estilo Launcher */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(9, 13, 21, 0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 14px 24px;
+    }
+
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #00b4ff 0%, #0284c7 55%, #e11d48 100%);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 20px var(--crimenet-glow);
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #fff;
+      line-height: 1.1;
+    }
+
+    .brand-text span {
+      font-size: 0.75rem;
+      color: var(--crimenet);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.03);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 8px 14px;
+      border-radius: 7px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: var(--transition);
+    }
+
+    .tab-btn:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(0, 180, 255, 0.22), rgba(0, 180, 255, 0.08));
+      color: #fff;
+      border: 1px solid rgba(0, 180, 255, 0.4);
+      box-shadow: 0 0 14px rgba(0, 180, 255, 0.15);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      color: #6ee7b7;
+      font-weight: 600;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+    }
+
+    /* Container Principal */
+    .container {
+      max-width: 1280px;
+      margin: 24px auto 0;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 1fr 350px;
+      gap: 22px;
+      align-items: start;
+    }
+
+    /* Hero Banner */
+    .hero-banner {
+      grid-column: 1 / -1;
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+      background: #0b101b;
+      min-height: 230px;
+      display: flex;
+      align-items: flex-end;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .hero-bg-custom {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.45;
+      display: none;
+    }
+
+    .hero-svg-art {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(7, 10, 16, 0.96) 0%, rgba(7, 10, 16, 0.78) 52%, rgba(7, 10, 16, 0.3) 100%),
+                  linear-gradient(0deg, rgba(7, 10, 16, 0.95) 0%, transparent 65%);
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      padding: 26px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--crimenet);
+      background: rgba(0, 180, 255, 0.12);
+      border: 1px solid rgba(0, 180, 255, 0.35);
+      padding: 4px 10px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+    }
+
+    .hero-title {
+      font-size: clamp(1.8rem, 3.2vw, 2.65rem);
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      line-height: 1.05;
+      color: #fff;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.7);
+    }
+
+    .hero-title span {
+      color: var(--crimenet);
+    }
+
+    .hero-desc {
+      margin-top: 8px;
+      max-width: 560px;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn-ghost {
+      background: rgba(15, 20, 31, 0.85);
+      color: var(--text-main);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: var(--transition);
+      backdrop-filter: blur(8px);
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--crimenet);
+      background: rgba(0, 180, 255, 0.12);
+    }
+
+    /* Seções / Abas */
+    .main-column {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .tab-panel {
+      display: none;
+      flex-direction: column;
+      gap: 20px;
+      animation: fadeIn 0.22s ease;
+    }
+
+    .tab-panel.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .card-title svg {
+      color: var(--crimenet);
+    }
+
+    .badge-chip {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: rgba(0, 180, 255, 0.12);
+      color: var(--crimenet);
+      border: 1px solid rgba(0, 180, 255, 0.28);
+    }
+
+    /* Presets Rápidos */
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .preset-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 15px;
+      cursor: pointer;
+      text-align: left;
+      color: var(--text-main);
+      transition: var(--transition);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .preset-card:hover {
+      background: var(--bg-card-hover);
+      border-color: rgba(255, 255, 255, 0.2);
+      transform: translateY(-2px);
+    }
+
+    .preset-card.active {
+      border-color: var(--crimenet);
+      background: linear-gradient(160deg, rgba(0, 180, 255, 0.15), rgba(21, 28, 43, 0.95));
+      box-shadow: 0 0 22px rgba(0, 180, 255, 0.14);
+    }
+
+    .preset-card.active::after {
+      content: "ATIVO";
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-size: 0.65rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: var(--crimenet);
+      color: #05101c;
+    }
+
+    .preset-name {
+      font-size: 0.92rem;
+      font-weight: 700;
+      padding-right: 45px;
+    }
+
+    .preset-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .preset-meta {
+      margin-top: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--emerald);
+    }
+
+    .preset-card[data-preset="balanced"] .preset-meta {
+      color: var(--crimenet);
+    }
+
+    .preset-card[data-preset="quality"] .preset-meta {
+      color: var(--amber);
+    }
+
+    /* Controles de Formulário */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .control-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .control-box.full {
+      grid-column: 1 / -1;
+    }
+
+    .control-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .control-label {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .control-hint {
+      font-size: 0.75rem;
+      color: var(--text-dim);
+    }
+
+    .control-value-tag {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--crimenet);
+      background: rgba(0, 180, 255, 0.1);
+      padding: 2px 8px;
+      border-radius: 5px;
+    }
+
+    select {
+      width: 100%;
+      background: #0b1019;
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+      transition: var(--transition);
+    }
+
+    select:focus, select:hover {
+      border-color: var(--crimenet);
+    }
+
+    /* Botões Segmentados */
+    .segmented {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 1fr;
+      gap: 6px;
+      background: #0b1019;
+      padding: 4px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .seg-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 8px 6px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .seg-btn:hover {
+      color: #fff;
+    }
+
+    .seg-btn.active {
+      background: var(--crimenet);
+      color: #04111d;
+      font-weight: 800;
+      box-shadow: 0 2px 10px var(--crimenet-glow);
+    }
+
+    /* Slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 7px;
+      background: #0b1019;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--crimenet);
+      border: 2px solid #fff;
+      box-shadow: 0 0 12px var(--crimenet-glow);
+      cursor: pointer;
+    }
+
+    /* Toggle Switch */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 48px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider-round {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #0b1019;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      transition: 0.25s;
+      border-radius: 999px;
+    }
+
+    .slider-round::before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: var(--text-muted);
+      transition: 0.25s;
+      border-radius: 50%;
+    }
+
+    .switch input:checked + .slider-round {
+      background-color: rgba(0, 180, 255, 0.25);
+      border-color: var(--crimenet);
+    }
+
+    .switch input:checked + .slider-round::before {
+      transform: translateX(22px);
+      background-color: var(--crimenet);
+      box-shadow: 0 0 10px var(--crimenet);
+    }
+
+    /* Sidebar Direita: Painel de Status & Ações */
+    .sidebar {
+      position: sticky;
+      top: 86px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .meter-group {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .meter-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 13px 14px;
+    }
+
+    .meter-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 8px;
+      font-size: 0.82rem;
+    }
+
+    .meter-top span:first-child {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .meter-val {
+      font-weight: 800;
+      font-size: 0.92rem;
+    }
+
+    .progress-track {
+      height: 9px;
+      background: #090d16;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 40%;
+      border-radius: 999px;
+      transition: width 0.35s ease, background 0.35s ease;
+    }
+
+    .fluency-box {
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.12), rgba(15, 20, 31, 0.95));
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .fluency-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .fluency-status {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--emerald);
+    }
+
+    .fluency-fps {
+      font-size: 0.82rem;
+      color: var(--text-main);
+    }
+
+    .summary-mini {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      font-size: 0.78rem;
+    }
+
+    .summary-pill {
+      background: #0b1019;
+      border: 1px solid var(--border-subtle);
+      border-radius: 7px;
+      padding: 7px 9px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .summary-pill span {
+      color: var(--text-dim);
+      font-size: 0.7rem;
+    }
+
+    .summary-pill strong {
+      color: var(--text-main);
+      font-size: 0.82rem;
+    }
+
+    /* Botões de Ação Principal */
+    .btn-launch {
+      width: 100%;
+      border: none;
+      border-radius: 11px;
+      padding: 16px 20px;
+      font-size: 0.98rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #fff;
+      cursor: pointer;
+      background: linear-gradient(135deg, #0095e6 0%, #00b4ff 50%, #0284c7 100%);
+      box-shadow: 0 8px 26px rgba(0, 180, 255, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: var(--transition);
+    }
+
+    .btn-launch:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 32px rgba(0, 180, 255, 0.5);
+    }
+
+    .btn-launch:active {
+      transform: translateY(0);
+    }
+
+    .btn-reset {
+      width: 100%;
+      background: transparent;
+      border: 1px solid rgba(225, 29, 72, 0.35);
+      color: #fda4af;
+      border-radius: 9px;
+      padding: 11px 16px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: var(--transition);
+    }
+
+    .btn-reset:hover {
+      background: rgba(225, 29, 72, 0.14);
+      border-color: var(--heist-red);
+      color: #fff;
+    }
+
+    /* Aba de Comparativo (Emuladores) */
+    .disclaimer-banner {
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 10px;
+      padding: 15px 18px;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      color: #fde68a;
+      font-size: 0.86rem;
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .compare-card {
+      background: var(--bg-card);
+      border-radius: 12px;
+      padding: 18px;
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .compare-card.optimized {
+      border-color: rgba(16, 185, 129, 0.4);
+      background: linear-gradient(170deg, rgba(16, 185, 129, 0.08), var(--bg-card));
+    }
+
+    .compare-card.heavy {
+      border-color: rgba(225, 29, 72, 0.4);
+      background: linear-gradient(170deg, rgba(225, 29, 72, 0.08), var(--bg-card));
+    }
+
+    .compare-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .compare-list li strong {
+      color: var(--text-main);
+    }
+
+    /* Modal de Resumo / Exportação */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(3, 6, 12, 0.82);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 720px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+      overflow: hidden;
+      animation: fadeIn 0.2s ease;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-header {
+      padding: 18px 22px;
+      background: rgba(0, 180, 255, 0.08);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-body {
+      padding: 20px 22px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-close {
+      background: rgba(255, 255, 255, 0.08);
+      border: none;
+      color: #fff;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1.1rem;
+    }
+
+    .code-preview {
+      background: #070a10;
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.79rem;
+      color: #bae6fd;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+
+    .modal-footer {
+      padding: 16px 22px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: flex-end;
+      background: #0b1019;
+    }
+
+    .btn-primary-sm {
+      background: var(--crimenet);
+      color: #03111c;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 15px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 150;
+      background: #0f172a;
+      border: 1px solid var(--crimenet);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      transform: translateY(14px);
+      pointer-events: none;
+      transition: 0.25s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Responsividade */
+    @media (max-width: 980px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        position: static;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .preset-grid,
+      .controls-grid,
+      .compare-grid {
+        grid-template-columns: 1fr;
+      }
+      .topbar {
+        padding: 12px 14px;
+      }
+      .hero-content {
+        padding: 20px 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- CABEÇALHO DO LAUNCHER -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">
+          <!-- Ícone de Mira/Assalto -->
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/>
+            <line x1="12" y1="2" x2="12" y2="6"/>
+            <line x1="12" y1="18" x2="12" y2="22"/>
+            <line x1="2" y1="12" x2="6" y2="12"/>
+            <line x1="18" y1="12" x2="22" y2="12"/>
+            <circle cx="12" cy="12" r="2.5" fill="#fff"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>PAYDAY 2 LAUNCHER</h1>
+          <span>CRIME.NET // GERENCIADOR DE PERFIL &amp; DESEMPENHO</span>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Navegação do Launcher">
+        <button class="tab-btn active" data-tab="graphics">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          Gráficos &amp; Presets
+        </button>
+        <button class="tab-btn" data-tab="advanced">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          Otimização Avançada
+        </button>
+        <button class="tab-btn" data-tab="emulators">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
+          Winlator / GameHub
+        </button>
+      </nav>
+
+      <div class="status-pill">
+        <span class="status-dot"></span>
+        <span id="headerPresetBadge">Perfil: Equilibrado</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- BANNER TEMÁTICO PAYDAY 2 -->
+    <section class="hero-banner" aria-label="Banner Temático Payday 2">
+      <img id="customBannerImg" class="hero-bg-custom" alt="Arte personalizada do Payday 2" />
+
+      <!-- Arte Vetorial Estilizada Temática (Máscara de Palhaço & Crime.net) -->
+      <svg class="hero-svg-art" viewBox="0 0 1200 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#09111e"/>
+            <stop offset="55%" stop-color="#111d33"/>
+            <stop offset="100%" stop-color="#280b16"/>
+          </linearGradient>
+          <radialGradient id="glowCyan" cx="78%" cy="48%" r="36%">
+            <stop offset="0%" stop-color="#00b4ff" stop-opacity="0.35"/>
+            <stop offset="100%" stop-color="#00b4ff" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="glowRed" cx="86%" cy="55%" r="28%">
+            <stop offset="0%" stop-color="#e11d48" stop-opacity="0.4"/>
+            <stop offset="100%" stop-color="#e11d48" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <rect width="1200" height="320" fill="url(#bgGrad)"/>
+        <rect width="1200" height="320" fill="url(#glowCyan)"/>
+        <rect width="1200" height="320" fill="url(#glowRed)"/>
+
+        <!-- Grade tática Crime.net -->
+        <g stroke="#00b4ff" stroke-opacity="0.12" stroke-width="1">
+          <path d="M620 0 L620 320 M700 0 L700 320 M780 0 L780 320 M860 0 L860 320 M940 0 L940 320 M1020 0 L1020 320 M1100 0 L1100 320"/>
+          <path d="M580 60 L1200 60 M580 140 L1200 140 M580 220 L1200 220"/>
+          <circle cx="945" cy="160" r="115" fill="none" stroke-dasharray="6 6" stroke-opacity="0.35"/>
+          <circle cx="945" cy="160" r="145" fill="none" stroke="#e11d48" stroke-opacity="0.28"/>
+        </g>
+
+        <!-- Ilustração Estilizada de Máscara de Assalto / Palhaço -->
+        <g transform="translate(835, 32)">
+          <!-- Contorno base da máscara -->
+          <path d="M110 14 C168 14, 204 58, 200 126 C196 196, 158 248, 110 256 C62 248, 24 196, 20 126 C16 58, 52 14, 110 14 Z"
+                fill="#f8fafc" stroke="#0f172a" stroke-width="5"/>
+          <!-- Lado azul (estilo bandeira/tático) -->
+          <path d="M110 14 C52 14, 16 58, 20 126 C24 176, 46 218, 78 240 L110 140 Z"
+                fill="#1e3a8a" opacity="0.88"/>
+          <!-- Listras vermelhas de assalto -->
+          <path d="M110 14 C168 14, 204 58, 200 126 L132 104 L110 14 Z" fill="#dc2626" opacity="0.9"/>
+          <path d="M196 150 C186 192, 156 232, 122 250 L110 170 Z" fill="#dc2626" opacity="0.85"/>
+          <!-- Estrelas estilizadas -->
+          <polygon points="56,74 60,84 71,84 62,90 65,101 56,95 47,101 50,90 41,84 52,84" fill="#f8fafc" opacity="0.9"/>
+          <polygon points="78,48 81,55 89,55 82,60 85,67 78,63 71,67 74,60 67,55 75,55" fill="#f8fafc" opacity="0.8"/>
+          <!-- Olhos escuros intensos -->
+          <path d="M52 110 Q74 96 94 114 Q74 128 52 110 Z" fill="#090d16"/>
+          <path d="M126 114 Q146 96 168 110 Q146 128 126 114 Z" fill="#090d16"/>
+          <!-- Nariz clássico de palhaço -->
+          <circle cx="110" cy="142" r="17" fill="#e11d48" stroke="#090d16" stroke-width="3"/>
+          <!-- Sorriso sombrio estilizado -->
+          <path d="M58 176 Q110 228 162 176 Q142 198 110 198 Q78 198 58 176 Z" fill="#090d16"/>
+          <path d="M74 185 L74 196 M92 191 L92 203 M110 193 L110 205 M128 191 L128 203 M146 185 L146 196" stroke="#f8fafc" stroke-width="2.5"/>
+          <!-- Sombreamento metálico -->
+          <path d="M110 14 C168 14, 204 58, 200 126 C196 196, 158 248, 110 256" fill="none" stroke="#00b4ff" stroke-width="2" opacity="0.55"/>
+        </g>
+      </svg>
+
+      <div class="hero-overlay"></div>
+
+      <div class="hero-content">
+        <div>
+          <div class="hero-tag">DIESEL ENGINE 2.0 • PERFIL TÁTICO</div>
+          <h2 class="hero-title">PAYDAY <span>2</span></h2>
+          <p class="hero-desc">
+            Configure resolução, qualidade de texturas, sombras e escala de renderização antes de iniciar o assalto. Ideal para PCs modestos e ajustes em camadas de compatibilidade.
+          </p>
+        </div>
+
+        <div class="hero-actions">
+          <input type="file" id="bannerUploadInput" accept="image/*" hidden />
+          <button class="btn-ghost" id="btnUploadBanner" type="button">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            Trocar Arte / Banner
+          </button>
+          <button class="btn-ghost" id="btnClearBanner" type="button" style="display:none;">
+            Restaurar Arte Padrão
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- COLUNA PRINCIPAL DE CONFIGURAÇÕES -->
+    <div class="main-column">
+
+      <!-- ABA 1: GRÁFICOS & PRESETS -->
+      <section id="tab-graphics" class="tab-panel active">
+        <!-- Presets Rápidos -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+              Perfis Rápidos de Desempenho
+            </div>
+            <span class="badge-chip" id="presetModeTag">Equilibrado</span>
+          </div>
+
+          <div class="preset-grid">
+            <button type="button" class="preset-card" data-preset="performance">
+              <div class="preset-name">Desempenho Máximo</div>
+              <div class="preset-sub">Foco total em FPS estável. Reduz resolução, texturas baixas e desliga sombras pesadas.</div>
+              <div class="preset-meta">Foco em FPS • Baixo Uso de VRAM</div>
+            </button>
+
+            <button type="button" class="preset-card active" data-preset="balanced">
+              <div class="preset-name">Equilibrado</div>
+              <div class="preset-sub">Ótima nitidez em 720p com texturas médias e fluidez sólida para a maioria das placas.</div>
+              <div class="preset-meta">Custo-Benefício • 60 FPS Alvo</div>
+            </button>
+
+            <button type="button" class="preset-card" data-preset="quality">
+              <div class="preset-name">Qualidade Visual</div>
+              <div class="preset-sub">Full HD 1080p, texturas no Ultra, sombras altas e 100% de escala de renderização.</div>
+              <div class="preset-meta">Fidelidade Máxima • Alto Impacto</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Vídeo e Texturas -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+              Vídeo, Resolução &amp; Texturas
+            </div>
+          </div>
+
+          <div class="controls-grid">
+            <div class="control-box">
+              <div class="control-label-row">
+                <label class="control-label" for="resolutionSelect">Resolução da Tela</label>
+                <span class="control-value-tag" id="resAspectTag">16:9 HD</span>
+              </div>
+              <select id="resolutionSelect">
+                <option value="800x600">800 × 600 (4:3 Ultra Leve)</option>
+                <option value="1024x768">1024 × 768 (4:3 Clássico)</option>
+                <option value="1280x720" selected>1280 × 720 (HD 720p)</option>
+                <option value="1366x768">1366 × 768 (Notebook HD)</option>
+                <option value="1600x900">1600 × 900 (HD+)</option>
+                <option value="1920x1080">1920 × 1080 (Full HD 1080p)</option>
+              </select>
+              <span class="control-hint">Resoluções menores reduzem drasticamente o gargalo da GPU.</span>
+            </div>
+
+            <div class="control-box">
+              <div class="control-label-row">
+                <span class="control-label">Modo de Exibição</span>
+              </div>
+              <div class="segmented" id="displayModeGroup">
+                <button type="button" class="seg-btn active" data-value="Tela Cheia">Tela Cheia</button>
+                <button type="button" class="seg-btn" data-value="Janela">Janela</button>
+                <button type="button" class="seg-btn" data-value="Sem Bordas">Sem Bordas</button>
+              </div>
+              <span class="control-hint">Tela Cheia exclusiva costuma entregar menor latência de entrada.</span>
+            </div>
+
+            <div class="control-box full">
+              <div class="control-label-row">
+                <span class="control-label">Qualidade de Textura</span>
+                <span class="control-value-tag" id="textureTag">Médio</span>
+              </div>
+              <div class="segmented" id="textureGroup">
+                <button type="button" class="seg-btn" data-value="Baixo">Baixo</button>
+                <button type="button" class="seg-btn active" data-value="Médio">Médio</button>
+                <button type="button" class="seg-btn" data-value="Alto">Alto</button>
+                <button type="button" class="seg-btn" data-value="Ultra">Ultra</button>
+              </div>
+              <span class="control-hint">Controla o tamanho dos pacotes de textura carregados na VRAM. Use <strong>Baixo</strong> para economizar memória.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABA 2: OTIMIZAÇÃO AVANÇADA -->
+      <section id="tab-advanced" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              Otimização de Quadros, Sombras &amp; Escala
+            </div>
+          </div>
+
+          <div class="controls-grid">
+            <div class="control-box">
+              <div class="control-label-row">
+                <label class="control-label" for="fpsLimitSelect">Limite de FPS</label>
+                <span class="control-value-tag" id="fpsTag">60 FPS</span>
+              </div>
+              <select id="fpsLimitSelect">
+                <option value="30">30 FPS (Economia de Bateria / Térmica)</option>
+                <option value="45">45 FPS (Intermediário)</option>
+                <option value="60" selected>60 FPS (Padrão Fluido)</option>
+                <option value="120">120 FPS (Alta Taxa)</option>
+                <option value="Ilimitado">Ilimitado (Sem Trava)</option>
+              </select>
+              <span class="control-hint">Limitar FPS evita superaquecimento e quedas bruscas em celulares/notebooks.</span>
+            </div>
+
+            <div class="control-box">
+              <div class="control-label-row">
+                <span class="control-label">Sincronização Vertical (V-Sync)</span>
+              </div>
+              <div class="toggle-row" style="margin-top: 4px;">
+                <span class="control-hint" id="vsyncDesc">Desligado — Menor atraso de resposta (input lag).</span>
+                <label class="switch">
+                  <input type="checkbox" id="vsyncToggle" />
+                  <span class="slider-round"></span>
+                </label>
+              </div>
+            </div>
+
+            <div class="control-box">
+              <div class="control-label-row">
+                <span class="control-label">Qualidade das Sombras</span>
+                <span class="control-value-tag" id="shadowsTag">Baixo</span>
+              </div>
+              <div class="segmented" id="shadowsGroup">
+                <button type="button" class="seg-btn" data-value="Desligadas">Off</button>
+                <button type="button" class="seg-btn active" data-value="Baixo">Baixo</button>
+                <button type="button" class="seg-btn" data-value="Médio">Médio</button>
+                <button type="button" class="seg-btn" data-value="Alto">Alto</button>
+              </div>
+              <span class="control-hint">Sombras dinâmicas pesam bastante na CPU e GPU durante tiroteios.</span>
+            </div>
+
+            <div class="control-box">
+              <div class="control-label-row">
+                <span class="control-label">Efeitos de Partículas &amp; Fumaça</span>
+                <span class="control-value-tag" id="particlesTag">Médio</span>
+              </div>
+              <div class="segmented" id="particlesGroup">
+                <button type="button" class="seg-btn" data-value="Baixo">Baixo</button>
+                <button type="button" class="seg-btn active" data-value="Médio">Médio</button>
+                <button type="button" class="seg-btn" data-value="Alto">Alto</button>
+              </div>
+              <span class="control-hint">Afeta explosões, granadas de fumaça e faíscas de furadeira.</span>
+            </div>
+
+            <div class="control-box full">
+              <div class="control-label-row">
+                <label class="control-label" for="renderScaleRange">Escala de Renderização (Render Scale)</label>
+                <span class="control-value-tag" id="renderScaleVal">85%</span>
+              </div>
+              <input type="range" id="renderScaleRange" min="50" max="100" step="5" value="85" />
+              <span class="control-hint">Mantém a interface nítida na resolução escolhida, mas renderiza o cenário 3D em escala reduzida para ganhar FPS extras.</span>
+            </div>
+
+            <div class="control-box">
+              <div class="control-label-row">
+                <span class="control-label">Anti-Aliasing</span>
+                <span class="control-value-tag" id="aaTag">FXAA</span>
+              </div>
+              <div class="segmented" id="aaGroup">
+                <button type="button" class="seg-btn" data-value="Desligado">Off</button>
+                <button type="button" class="seg-btn active" data-value="FXAA">FXAA</button>
+                <button type="button" class="seg-btn" data-value="SMAA">SMAA</button>
+              </div>
+            </div>
+
+            <div class="control-box">
+              <div class="control-label-row">
+                <span class="control-label">Limite de Corpos no Mapa</span>
+              </div>
+              <div class="toggle-row" style="margin-top: 4px;">
+                <span class="control-hint" id="corpseDesc">Reduzido — Remove corpos rapidamente para preservar FPS em assaltos longos.</span>
+                <label class="switch">
+                  <input type="checkbox" id="corpseLimitToggle" checked />
+                  <span class="slider-round"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABA 3: COMPARATIVO WINLATOR / GAMEHUB -->
+      <section id="tab-emulators" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
+              Presets Otimizados vs. Configurações Pesadas (Winlator &amp; GameHub)
+            </div>
+          </div>
+
+          <div class="disclaimer-banner" style="margin-bottom: 18px;">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0; margin-top:2px;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <div>
+              <strong>Aviso Importante:</strong> Este aplicativo web funciona exclusivamente como um <strong>launcher gerenciador de configurações e simulação de perfil</strong> no navegador. Não há execução ou emulação real do Payday 2 nem tradução DirectX/Wine dentro desta página. Utilize o arquivo exportado para orientar seus ajustes manuais no jogo ou no container.
+            </div>
+          </div>
+
+          <div class="compare-grid">
+            <div class="compare-card optimized">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h3 style="font-size:0.98rem; color:#6ee7b7;">Preset Otimizado (Recomendado)</h3>
+                <span class="badge-chip" style="color:#6ee7b7; border-color:rgba(16,185,129,0.4); background:rgba(16,185,129,0.12);">Estável</span>
+              </div>
+              <p style="font-size:0.8rem; color:var(--text-muted);">
+                Ideal para rodar Payday 2 via camadas Wine/DXVK como <strong>Winlator</strong> ou <strong>GameHub</strong> em smartphones Snapdragon/Dimensity.
+              </p>
+              <ul class="compare-list">
+                <li><strong>Resolução:</strong> 800×600 ou 1280×720 com Render Scale em 70%–85%</li>
+                <li><strong>Texturas:</strong> Baixo (evita estouro de RAM compartilhada)</li>
+                <li><strong>Sombras &amp; Partículas:</strong> Desligadas / Baixo</li>
+                <li><strong>Limite de FPS:</strong> Travado em 30 ou 45 FPS para evitar thermal throttling</li>
+                <li><strong>Resultado típico:</strong> Carregamento rápido, menos engasgos na compilação de shaders DXVK e temperatura controlada.</li>
+              </ul>
+              <button type="button" class="btn-ghost" id="btnApplyEmulatorRecommended" style="margin-top:auto; justify-content:center; border-color:rgba(16,185,129,0.4);">
+                Aplicar Perfil Sugerido no Launcher
+              </button>
+            </div>
+
+            <div class="compare-card heavy">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h3 style="font-size:0.98rem; color:#fda4af;">Configuração Pesada (Ultra / 1080p)</h3>
+                <span class="badge-chip" style="color:#fda4af; border-color:rgba(225,29,72,0.4); background:rgba(225,29,72,0.12);">Alto Risco</span>
+              </div>
+              <p style="font-size:0.8rem; color:var(--text-muted);">
+                Configuração pensada para PCs dedicados. Em emuladores móveis ou GPUs integradas, costuma gerar gargalos severos.
+              </p>
+              <ul class="compare-list">
+                <li><strong>Resolução:</strong> 1920×1080 nativa (100% Render Scale)</li>
+                <li><strong>Texturas:</strong> Alto / Ultra (exige &gt; 2 GB livres só para texturas)</li>
+                <li><strong>Sombras &amp; Partículas:</strong> Alto + SMAA</li>
+                <li><strong>Limite de FPS:</strong> Ilimitado + V-Sync ligado</li>
+                <li><strong>Problemas comuns:</strong> Quedas para 15–22 FPS em hordas policiais, aquecimento rápido do aparelho e risco de crash por falta de memória no container.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- BARRA LATERAL: MEDIDORES DE DESEMPENHO & AÇÕES -->
+    <aside class="sidebar">
+      <div class="card">
+        <div class="card-header" style="margin-bottom:14px;">
+          <div class="card-title">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            Estimativa de Impacto
+          </div>
+        </div>
+
+        <div class="meter-group">
+          <div class="fluency-box" id="fluencyBox">
+            <span class="fluency-label">Nível de Fluidez Estimado</span>
+            <div class="fluency-status" id="fluencyStatus">Fluido (Ideal)</div>
+            <div class="fluency-fps" id="fluencyFps">Estimativa: 55 – 60+ FPS</div>
+          </div>
+
+          <div class="meter-item">
+            <div class="meter-top">
+              <span>Carga Estimada de GPU</span>
+              <span class="meter-val" id="gpuLoadVal">44%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="gpuLoadBar"></div>
+            </div>
+          </div>
+
+          <div class="meter-item">
+            <div class="meter-top">
+              <span>Uso Estimado de VRAM / RAM</span>
+              <span class="meter-val" id="vramVal">1.28 GB</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="vramBar"></div>
+            </div>
+          </div>
+
+          <div class="summary-mini">
+            <div class="summary-pill">
+              <span>Resolução</span>
+              <strong id="miniRes">1280×720</strong>
+            </div>
+            <div class="summary-pill">
+              <span>Texturas</span>
+              <strong id="miniTex">Médio</strong>
+            </div>
+            <div class="summary-pill">
+              <span>Render Scale</span>
+              <strong id="miniScale">85%</strong>
+            </div>
+            <div class="summary-pill">
+              <span>Limite FPS</span>
+              <strong id="miniFps">60 FPS</strong>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:10px; margin-top:18px;">
+          <button type="button" class="btn-launch" id="btnLaunchApply">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            INICIAR / APLICAR CONFIGURAÇÃO
+          </button>
+
+          <button type="button" class="btn-reset" id="btnResetDefaults">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+            Restaurar Padrão
+          </button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- MODAL DE RESUMO E EXPORTAÇÃO -->
+  <div class="modal-backdrop" id="summaryModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h2 id="modalTitle" style="font-size:1.05rem; font-weight:800; letter-spacing:0.04em;">CONFIGURAÇÃO PRONTA PARA APLICAR</h2>
+          <p style="font-size:0.78rem; color:var(--text-muted);">Copie ou baixe o perfil gerado para usar no seu setup ou emulador.</p>
+        </div>
+        <button type="button" class="modal-close" id="btnCloseModal" aria-label="Fechar">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="segmented" id="exportFormatGroup">
+          <button type="button" class="seg-btn active" data-format="text">Resumo em Texto</button>
+          <button type="button" class="seg-btn" data-format="json">Arquivo JSON</button>
+        </div>
+
+        <pre class="code-preview" id="exportPreview"></pre>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-ghost" id="btnCopyConfig">
+          Copiar Conteúdo
+        </button>
+        <button type="button" class="btn-primary-sm" id="btnDownloadConfig">
+          Baixar Arquivo
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOTIFICAÇÃO TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (() => {
+      // Estado padrão do Launcher
+      const DEFAULT_CONFIG = {
+        preset: 'balanced',
+        resolution: '1280x720',
+        displayMode: 'Tela Cheia',
+        textureQuality: 'Médio',
+        fpsLimit: '60',
+        vsync: false,
+        shadows: 'Baixo',
+        particles: 'Médio',
+        renderScale: 85,
+        antiAliasing: 'FXAA',
+        corpseLimit: true
+      };
+
+      const PRESETS = {
+        performance: {
+          preset: 'performance',
+          resolution: '800x600',
+          displayMode: 'Tela Cheia',
+          textureQuality: 'Baixo',
+          fpsLimit: '60',
+          vsync: false,
+          shadows: 'Desligadas',
+          particles: 'Baixo',
+          renderScale: 70,
+          antiAliasing: 'Desligado',
+          corpseLimit: true
+        },
+        balanced: { ...DEFAULT_CONFIG },
+        quality: {
+          preset: 'quality',
+          resolution: '1920x1080',
+          displayMode: 'Tela Cheia',
+          textureQuality: 'Ultra',
+          fpsLimit: 'Ilimitado',
+          vsync: true,
+          shadows: 'Alto',
+          particles: 'Alto',
+          renderScale: 100,
+          antiAliasing: 'SMAA',
+          corpseLimit: false
+        }
+      };
+
+      const PRESET_LABELS = {
+        performance: 'Desempenho Máximo',
+        balanced: 'Equilibrado',
+        quality: 'Qualidade Visual',
+        custom: 'Personalizado'
+      };
+
+      let config = loadSavedConfig();
+      let currentExportFormat = 'text';
+
+      // Elementos do DOM
+      const tabBtns = document.querySelectorAll('.tab-btn');
+      const tabPanels = document.querySelectorAll('.tab-panel');
+      const presetCards = document.querySelectorAll('.preset-card');
+
+      const resolutionSelect = document.getElementById('resolutionSelect');
+      const resAspectTag = document.getElementById('resAspectTag');
+      const fpsLimitSelect = document.getElementById('fpsLimitSelect');
+      const fpsTag = document.getElementById('fpsTag');
+      const vsyncToggle = document.getElementById('vsyncToggle');
+      const vsyncDesc = document.getElementById('vsyncDesc');
+      const renderScaleRange = document.getElementById('renderScaleRange');
+      const renderScaleVal = document.getElementById('renderScaleVal');
+      const corpseLimitToggle = document.getElementById('corpseLimitToggle');
+      const corpseDesc = document.getElementById('corpseDesc');
+
+      // Banner Upload
+      const bannerUploadInput = document.getElementById('bannerUploadInput');
+      const btnUploadBanner = document.getElementById('btnUploadBanner');
+      const btnClearBanner = document.getElementById('btnClearBanner');
+      const customBannerImg = document.getElementById('customBannerImg');
+
+      // Modal
+      const summaryModal = document.getElementById('summaryModal');
+      const exportPreview = document.getElementById('exportPreview');
+
+      function loadSavedConfig() {
+        try {
+          const saved = localStorage.getItem('payday2_launcher_config');
+          return saved ? { ...DEFAULT_CONFIG, ...JSON.parse(saved) } : { ...DEFAULT_CONFIG };
+        } catch {
+          return { ...DEFAULT_CONFIG };
+        }
+      }
+
+      function saveConfig() {
+        try {
+          localStorage.setItem('payday2_launcher_config', JSON.stringify(config));
+        } catch {
+          // Ignora erro caso armazenamento esteja bloqueado
+        }
+      }
+
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(window.__toastTimer);
+        window.__toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
+      }
+
+      // Navegação por Abas
+      tabBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.tab;
+          tabBtns.forEach(b => b.classList.toggle('active', b === btn));
+          tabPanels.forEach(p => p.classList.toggle('active', p.id === `tab-${target}`));
+        });
+      });
+
+      // Controle de Banner Customizado
+      btnUploadBanner.addEventListener('click', () => bannerUploadInput.click());
+      bannerUploadInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          customBannerImg.src = ev.target.result;
+          customBannerImg.style.display = 'block';
+          btnClearBanner.style.display = 'inline-flex';
+          showToast('Arte de banner atualizada!');
+        };
+        reader.readAsDataURL(file);
+      });
+
+      btnClearBanner.addEventListener('click', () => {
+        customBannerImg.src = '';
+        customBannerImg.style.display = 'none';
+        btnClearBanner.style.display = 'none';
+        bannerUploadInput.value = '';
+        showToast('Arte padrão restaurada.');
+      });
+
+      // Helper para grupos segmentados
+      function bindSegmentedGroup(groupId, configKey) {
+        const group = document.getElementById(groupId);
+        group.querySelectorAll('.seg-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            config[configKey] = btn.dataset.value;
+            detectPresetMatch();
+            syncUI();
+          });
+        });
+      }
+
+      bindSegmentedGroup('displayModeGroup', 'displayMode');
+      bindSegmentedGroup('textureGroup', 'textureQuality');
+      bindSegmentedGroup('shadowsGroup', 'shadows');
+      bindSegmentedGroup('particlesGroup', 'particles');
+      bindSegmentedGroup('aaGroup', 'antiAliasing');
+
+      // Presets rápidos
+      presetCards.forEach(card => {
+        card.addEventListener('click', () => {
+          const key = card.dataset.preset;
+          config = { ...PRESETS[key] };
+          syncUI();
+          showToast(`Perfil "${PRESET_LABELS[key]}" aplicado!`);
+        });
+      });
+
+      // Inputs diretos
+      resolutionSelect.addEventListener('change', (e) => {
+        config.resolution = e.target.value;
+        detectPresetMatch();
+        syncUI();
+      });
+
+      fpsLimitSelect.addEventListener('change', (e) => {
+        config.fpsLimit = e.target.value;
+        detectPresetMatch();
+        syncUI();
+      });
+
+      vsyncToggle.addEventListener('change', (e) => {
+        config.vsync = e.target.checked;
+        detectPresetMatch();
+        syncUI();
+      });
+
+      renderScaleRange.addEventListener('input', (e) => {
+        config.renderScale = Number(e.target.value);
+        detectPresetMatch();
+        syncUI();
+      });
+
+      corpseLimitToggle.addEventListener('change', (e) => {
+        config.corpseLimit = e.target.checked;
+        detectPresetMatch();
+        syncUI();
+      });
+
+      // Verifica se a configuração atual bate com algum preset ou se virou "custom"
+      function detectPresetMatch() {
+        const keys = ['resolution', 'displayMode', 'textureQuality', 'fpsLimit', 'vsync', 'shadows', 'particles', 'renderScale', 'antiAliasing', 'corpseLimit'];
+        for (const [presetName, presetObj] of Object.entries(PRESETS)) {
+          const matches = keys.every(k => presetObj[k] === config[k]);
+          if (matches) {
+            config.preset = presetName;
+            return;
+          }
+        }
+        config.preset = 'custom';
+      }
+
+      // Cálculo de impacto de desempenho estimado
+      function calculateMetrics() {
+        const [w, h] = config.resolution.split('x').map(Number);
+        const basePixels = 1280 * 720;
+        const scaleFactor = Math.pow(config.renderScale / 100, 2);
+        const resMultiplier = ((w * h) / basePixels) * scaleFactor;
+
+        const texCost = { Baixo: 10, Médio: 20, Alto: 33, Ultra: 46 }[config.textureQuality];
+        const texVram = { Baixo: 240, Médio: 560, Alto: 1080, Ultra: 1780 }[config.textureQuality];
+
+        const shadowCost = { Desligadas: 0, Baixo: 8, Médio: 17, Alto: 29 }[config.shadows];
+        const shadowVram = { Desligadas: 0, Baixo: 70, Médio: 160, Alto: 300 }[config.shadows];
+
+        const particleCost = { Baixo: 3, Médio: 8, Alto: 16 }[config.particles];
+        const aaCost = { Desligado: 0, FXAA: 4, SMAA: 10 }[config.antiAliasing];
+
+        const rawGpu = (16 * resMultiplier) + texCost * 0.55 + shadowCost + particleCost + aaCost + (config.corpseLimit ? 0 : 5);
+        const gpuLoad = Math.min(99, Math.max(12, Math.round(rawGpu)));
+
+        const totalVramMB = Math.round(420 + texVram + shadowVram + (180 * resMultiplier));
+        const vramGB = (totalVramMB / 1024).toFixed(2);
+
+        // Estima faixa de FPS baseada em GPU/hardware modesto ou camada Wine/DXVK
+        let estimatedFpsMax = Math.round(118 - gpuLoad * 0.85);
+        if (config.fpsLimit !== 'Ilimitado') {
+          estimatedFpsMax = Math.min(estimatedFpsMax, Number(config.fpsLimit));
+        }
+        estimatedFpsMax = Math.max(18, estimatedFpsMax);
+        const estimatedFpsMin = Math.max(14, Math.round(estimatedFpsMax * 0.78));
+
+        return { gpuLoad, totalVramMB, vramGB, estimatedFpsMin, estimatedFpsMax };
+      }
+
+      function updateActiveSeg(groupId, val) {
+        document.getElementById(groupId).querySelectorAll('.seg-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.value === String(val));
+        });
+      }
+
+      // Atualiza toda a interface
+      function syncUI() {
+        saveConfig();
+
+        // Presets
+        presetCards.forEach(card => {
+          card.classList.toggle('active', card.dataset.preset === config.preset);
+        });
+
+        const presetLabel = PRESET_LABELS[config.preset] || 'Personalizado';
+        document.getElementById('presetModeTag').textContent = presetLabel;
+        document.getElementById('headerPresetBadge').textContent = `Perfil: ${presetLabel}`;
+
+        // Selects e toggles
+        resolutionSelect.value = config.resolution;
+        const aspectMap = {
+          '800x600': '4:3 Leve',
+          '1024x768': '4:3 Padrão',
+          '1280x720': '16:9 HD',
+          '1366x768': '16:9 Note',
+          '1600x900': '16:9 HD+',
+          '1920x1080': '16:9 FHD'
+        };
+        resAspectTag.textContent = aspectMap[config.resolution] || 'Custom';
+
+        fpsLimitSelect.value = config.fpsLimit;
+        fpsTag.textContent = config.fpsLimit === 'Ilimitado' ? 'Ilimitado' : `${config.fpsLimit} FPS`;
+
+        vsyncToggle.checked = config.vsync;
+        vsyncDesc.textContent = config.vsync
+          ? 'Ligado — Evita rasgos na tela (screen tearing), leve atraso.'
+          : 'Desligado — Menor atraso de resposta (input lag).';
+
+        renderScaleRange.value = config.renderScale;
+        renderScaleVal.textContent = `${config.renderScale}%`;
+
+        corpseLimitToggle.checked = config.corpseLimit;
+        corpseDesc.textContent = config.corpseLimit
+          ? 'Reduzido — Remove corpos rapidamente para preservar FPS.'
+          : 'Padrão — Mantém mais corpos no mapa (maior uso de CPU).';
+
+        // Segmentados
+        updateActiveSeg('displayModeGroup', config.displayMode);
+        updateActiveSeg('textureGroup', config.textureQuality);
+        updateActiveSeg('shadowsGroup', config.shadows);
+        updateActiveSeg('particlesGroup', config.particles);
+        updateActiveSeg('aaGroup', config.antiAliasing);
+
+        document.getElementById('textureTag').textContent = config.textureQuality;
+        document.getElementById('shadowsTag').textContent = config.shadows;
+        document.getElementById('particlesTag').textContent = config.particles;
+        document.getElementById('aaTag').textContent = config.antiAliasing;
+
+        // Mini resumo lateral
+        document.getElementById('miniRes').textContent = config.resolution.replace('x', '×');
+        document.getElementById('miniTex').textContent = config.textureQuality;
+        document.getElementById('miniScale').textContent = `${config.renderScale}%`;
+        document.getElementById('miniFps').textContent = config.fpsLimit === 'Ilimitado' ? 'Sem Trava' : `${config.fpsLimit} FPS`;
+
+        // Medidores visuais
+        const m = calculateMetrics();
+        const gpuBar = document.getElementById('gpuLoadBar');
+        const vramBar = document.getElementById('vramBar');
+        const fluencyBox = document.getElementById('fluencyBox');
+        const fluencyStatus = document.getElementById('fluencyStatus');
+        const fluencyFps = document.getElementById('fluencyFps');
+
+        document.getElementById('gpuLoadVal').textContent = `${m.gpuLoad}%`;
+        gpuBar.style.width = `${m.gpuLoad}%`;
+        gpuBar.style.background = m.gpuLoad < 48 ? '#10b981' : (m.gpuLoad < 75 ? '#f59e0b' : '#e11d48');
+
+        const vramPct = Math.min(100, Math.round((m.totalVramMB / 2800) * 100));
+        document.getElementById('vramVal').textContent = `${m.vramGB} GB (${m.totalVramMB} MB)`;
+        vramBar.style.width = `${vramPct}%`;
+        vramBar.style.background = vramPct < 45 ? '#00b4ff' : (vramPct < 75 ? '#f59e0b' : '#e11d48');
+
+        if (m.gpuLoad <= 42) {
+          fluencyStatus.textContent = 'Fluidez Competitiva (Muito Leve)';
+          fluencyStatus.style.color = '#10b981';
+          fluencyBox.style.borderColor = 'rgba(16, 185, 129, 0.4)';
+          fluencyBox.style.background = 'linear-gradient(145deg, rgba(16, 185, 129, 0.14), rgba(15, 20, 31, 0.95))';
+        } else if (m.gpuLoad <= 68) {
+          fluencyStatus.textContent = 'Fluido & Estável (Equilibrado)';
+          fluencyStatus.style.color = '#00b4ff';
+          fluencyBox.style.borderColor = 'rgba(0, 180, 255, 0.4)';
+          fluencyBox.style.background = 'linear-gradient(145deg, rgba(0, 180, 255, 0.14), rgba(15, 20, 31, 0.95))';
+        } else if (m.gpuLoad <= 84) {
+          fluencyStatus.textContent = 'Carga Moderada / Alta';
+          fluencyStatus.style.color = '#f59e0b';
+          fluencyBox.style.borderColor = 'rgba(245, 158, 11, 0.4)';
+          fluencyBox.style.background = 'linear-gradient(145deg, rgba(245, 158, 11, 0.14), rgba(15, 20, 31, 0.95))';
+        } else {
+          fluencyStatus.textContent = 'Pesado (Risco de Quedas em Hordas)';
+          fluencyStatus.style.color = '#fb7185';
+          fluencyBox.style.borderColor = 'rgba(225, 29, 72, 0.45)';
+          fluencyBox.style.background = 'linear-gradient(145deg, rgba(225, 29, 72, 0.15), rgba(15, 20, 31, 0.95))';
+        }
+
+        fluencyFps.textContent = `Estimativa de referência: ${m.estimatedFpsMin} – ${m.estimatedFpsMax} FPS`;
+      }
+
+      // Geração de Texto / JSON para Exportação
+      function buildExportContent(format) {
+        const m = calculateMetrics();
+        const presetLabel = PRESET_LABELS[config.preset] || 'Personalizado';
+
+        if (format === 'json') {
+          return JSON.stringify({
+            app: 'PAYDAY 2 LAUNCHER',
+            perfil: presetLabel,
+            geradoEm: new Date().toISOString(),
+            video: {
+              resolucao: config.resolution,
+              modoExibicao: config.displayMode,
+              escalaRenderizacao: `${config.renderScale}%`,
+              limiteFPS: config.fpsLimit,
+              vsync: config.vsync
+            },
+            graficos: {
+              qualidadeTextura: config.textureQuality,
+              sombras: config.shadows,
+              efeitosParticulas: config.particles,
+              antiAliasing: config.antiAliasing,
+              limiteCorposReduzido: config.corpseLimit
+            },
+            estimativaDesempenho: {
+              cargaGpuEstimada: `${m.gpuLoad}%`,
+              vramEstimada: `${m.vramGB} GB`,
+              faixaFpsReferencia: `${m.estimatedFpsMin}-${m.estimatedFpsMax} FPS`
+            }
+          }, null, 2);
+        }
+
+        return [
+          '==================================================',
+          '          PAYDAY 2 LAUNCHER — PERFIL ATIVO        ',
+          '==================================================',
+          `Perfil Selecionado   : ${presetLabel}`,
+          `Resolução            : ${config.resolution}`,
+          `Modo de Exibição     : ${config.displayMode}`,
+          `Escala de Render     : ${config.renderScale}%`,
+          `Qualidade de Textura : ${config.textureQuality}`,
+          `Sombras              : ${config.shadows}`,
+          `Partículas           : ${config.particles}`,
+          `Anti-Aliasing        : ${config.antiAliasing}`,
+          `Limite de FPS        : ${config.fpsLimit}`,
+          `V-Sync               : ${config.vsync ? 'Ligado' : 'Desligado'}`,
+          `Limite de Corpos     : ${config.corpseLimit ? 'Reduzido (Mais FPS)' : 'Padrão'}`,
+          '--------------------------------------------------',
+          `Impacto Estimado GPU : ${m.gpuLoad}%`,
+          `VRAM Estimada        : ${m.vramGB} GB (${m.totalVramMB} MB)`,
+          `Faixa de Referência  : ${m.estimatedFpsMin} - ${m.estimatedFpsMax} FPS`,
+          '=================================================='
+        ].join('\n');
+      }
+
+      function renderExportPreview() {
+        exportPreview.textContent = buildExportContent(currentExportFormat);
+      }
+
+      // Botões Principais
+      document.getElementById('btnLaunchApply').addEventListener('click', () => {
+        renderExportPreview();
+        summaryModal.classList.add('open');
+      });
+
+      document.getElementById('btnResetDefaults').addEventListener('click', () => {
+        config = { ...DEFAULT_CONFIG };
+        syncUI();
+        showToast('Configurações restauradas para o padrão.');
+      });
+
+      document.getElementById('btnApplyEmulatorRecommended').addEventListener('click', () => {
+        config = { ...PRESETS.performance, resolution: '1280x720', renderScale: 75, fpsLimit: '45' };
+        detectPresetMatch();
+        syncUI();
+        showToast('Perfil otimizado para Winlator/GameHub carregado!');
+      });
+
+      // Modal Events
+      document.getElementById('btnCloseModal').addEventListener('click', () => {
+        summaryModal.classList.remove('open');
+      });
+
+      summaryModal.addEventListener('click', (e) => {
+        if (e.target === summaryModal) summaryModal.classList.remove('open');
+      });
+
+      document.getElementById('exportFormatGroup').querySelectorAll('.seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentExportFormat = btn.dataset.format;
+          document.getElementById('exportFormatGroup').querySelectorAll('.seg-btn')
+            .forEach(b => b.classList.toggle('active', b === btn));
+          renderExportPreview();
+        });
+      });
+
+      document.getElementById('btnCopyConfig').addEventListener('click', async () => {
+        const text = buildExportContent(currentExportFormat);
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast('Configuração copiada para a área de transferência!');
+        } catch {
+          showToast('Selecione o texto manualmente para copiar.');
+        }
+      });
+
+      document.getElementById('btnDownloadConfig').addEventListener('click', () => {
+        const isJson = currentExportFormat === 'json';
+        const content = buildExportContent(currentExportFormat);
+        const blob = new Blob([content], { type: isJson ? 'application/json' : 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = isJson ? 'payday2_launcher_perfil.json' : 'payday2_launcher_resumo.txt';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast(`Arquivo ${a.download} baixado!`);
+      });
+
+      // Inicializa interface
+      syncUI();
+    })();
+  </script>
+</body>
+</html>
