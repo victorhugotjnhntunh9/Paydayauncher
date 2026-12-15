@@ -1176,7 +1176,7 @@
                 <option value="1600x900">1600 × 900 (HD+)</option>
                 <option value="1920x1080">1920 × 1080 (Full HD 1080p)</option>
               </select>
-              <span class="control-hint">Resoluções menores reduzem drasticamente o gargalo da GPU.</span>
+              <span class="control-hint" id="resolutionDesc">A resolução define quantos pixels o jogo desenha. Menor costuma melhorar o desempenho, mas deixa a imagem menos nítida.</span>
             </div>
 
             <div class="control-box">
@@ -1184,11 +1184,11 @@
                 <span class="control-label">Modo de Exibição</span>
               </div>
               <div class="segmented" id="displayModeGroup">
-                <button type="button" class="seg-btn active" data-value="Tela Cheia">Tela Cheia</button>
+                <button type="button" class="seg-btn active" data-value="Tela Cheia">Tela cheia exclusiva</button>
                 <button type="button" class="seg-btn" data-value="Janela">Janela</button>
                 <button type="button" class="seg-btn" data-value="Sem Bordas">Sem Bordas</button>
               </div>
-              <span class="control-hint">Tela Cheia exclusiva costuma entregar menor latência de entrada.</span>
+              <span class="control-hint" id="displayModeDesc">Tela cheia exclusiva ocupa o monitor inteiro. Janela roda dentro de uma janela; sem bordas parece tela cheia, mas facilita alternar de aplicativo.</span>
             </div>
 
             <div class="control-box full">
@@ -1202,7 +1202,7 @@
                 <button type="button" class="seg-btn" data-value="Alto">Alto</button>
                 <button type="button" class="seg-btn" data-value="Ultra">Ultra</button>
               </div>
-              <span class="control-hint">Controla o tamanho dos pacotes de textura carregados na VRAM. Use <strong>Baixo</strong> para economizar memória.</span>
+              <span class="control-hint" id="textureDesc">Texturas definem a nitidez de roupas, armas e cenários. Qualidade maior usa mais memória de vídeo (VRAM).</span>
             </div>
           </div>
         </div>
@@ -1231,7 +1231,7 @@
                 <option value="120">120 FPS (Alta Taxa)</option>
                 <option value="Ilimitado">Ilimitado (Sem Trava)</option>
               </select>
-              <span class="control-hint">Limitar FPS evita superaquecimento e quedas bruscas em celulares/notebooks.</span>
+              <span class="control-hint" id="fpsDesc">O limite controla quantos quadros por segundo o jogo pode gerar. Limites menores podem reduzir aquecimento e consumo.</span>
             </div>
 
             <div class="control-box">
@@ -1258,7 +1258,7 @@
                 <button type="button" class="seg-btn" data-value="Médio">Médio</button>
                 <button type="button" class="seg-btn" data-value="Alto">Alto</button>
               </div>
-              <span class="control-hint">Sombras dinâmicas pesam bastante na CPU e GPU durante tiroteios.</span>
+              <span class="control-hint" id="shadowsDesc">Sombras deixam a iluminação mais realista, mas podem pesar bastante. Desligar ou reduzir ajuda no desempenho.</span>
             </div>
 
             <div class="control-box">
@@ -1271,7 +1271,7 @@
                 <button type="button" class="seg-btn active" data-value="Médio">Médio</button>
                 <button type="button" class="seg-btn" data-value="Alto">Alto</button>
               </div>
-              <span class="control-hint">Afeta explosões, granadas de fumaça e faíscas de furadeira.</span>
+              <span class="control-hint" id="particlesDesc">Controla a quantidade e o detalhe de fumaça, faíscas e efeitos de explosões. Menos efeitos podem ajudar durante tiroteios.</span>
             </div>
 
             <div class="control-box full">
@@ -1280,7 +1280,7 @@
                 <span class="control-value-tag" id="renderScaleVal">85%</span>
               </div>
               <input type="range" id="renderScaleRange" min="50" max="100" step="5" value="85" />
-              <span class="control-hint">Mantém a interface nítida na resolução escolhida, mas renderiza o cenário 3D em escala reduzida para ganhar FPS extras.</span>
+              <span class="control-hint" id="renderScaleDesc">Define a resolução interna do cenário 3D. 100% prioriza nitidez; valores menores podem aumentar FPS, deixando a imagem mais suave.</span>
             </div>
 
             <div class="control-box">
@@ -1293,6 +1293,7 @@
                 <button type="button" class="seg-btn active" data-value="FXAA">FXAA</button>
                 <button type="button" class="seg-btn" data-value="SMAA">SMAA</button>
               </div>
+              <span class="control-hint" id="aaDesc">Suaviza bordas serrilhadas. Técnicas mais fortes podem custar desempenho.</span>
             </div>
 
             <div class="control-box">
@@ -1766,8 +1767,40 @@
           '1920x1080': '16:9 FHD'
         };
         resAspectTag.textContent = aspectMap[config.resolution] || 'Custom';
+        const resolutionDescriptions = {
+          '800x600': '800 × 600: resolução baixa 4:3. Pode aliviar bastante o processamento, mas a imagem fica menos definida e com formato antigo.',
+          '1024x768': '1024 × 768: resolução 4:3 intermediária. Mais leve que HD, mas não preenche telas widescreen sem barras ou esticamento.',
+          '1280x720': '1280 × 720 (HD): boa opção inicial entre nitidez e desempenho, com formato widescreen 16:9.',
+          '1366x768': '1366 × 768: resolução comum em notebooks. Boa para telas compatíveis; o ganho depende do aparelho.',
+          '1600x900': '1600 × 900 (HD+): imagem mais definida que 720p, exigindo mais da GPU.',
+          '1920x1080': '1920 × 1080 (Full HD): imagem mais nítida, mas exige bem mais processamento e memória gráfica.'
+        };
+        document.getElementById('resolutionDesc').textContent = resolutionDescriptions[config.resolution] || 'Resolução personalizada.';
+
+        const displayDescriptions = {
+          'Tela Cheia': 'Tela cheia exclusiva ocupa a tela inteira e pode reduzir distrações. Em alguns ambientes Wine/Android, o comportamento depende do emulador.',
+          'Janela': 'Janela: o jogo aparece dentro de uma janela, podendo ser redimensionado. Facilita alternar entre aplicativos, mas deixa bordas visíveis.',
+          'Sem Bordas': 'Sem bordas: visualmente ocupa a tela como tela cheia, mas funciona como uma janela sem moldura. Geralmente facilita alternar de aplicativo.'
+        };
+        document.getElementById('displayModeDesc').textContent = displayDescriptions[config.displayMode] || 'Modo de exibição selecionado.';
+
+        const textureDescriptions = {
+          'Baixo': 'Baixo: texturas menos detalhadas e menor uso de VRAM. Recomendado quando há pouca memória gráfica.',
+          'Médio': 'Médio: equilíbrio entre aparência e consumo de memória. Bom ponto de partida.',
+          'Alto': 'Alto: texturas mais definidas, com maior consumo de VRAM.',
+          'Ultra': 'Ultra: maior detalhe de textura e maior consumo de memória. Pode causar travamentos se faltar VRAM.'
+        };
+        document.getElementById('textureDesc').textContent = textureDescriptions[config.textureQuality] || '';
 
         fpsLimitSelect.value = config.fpsLimit;
+        const fpsDescriptions = {
+          '30': '30 FPS: movimento menos fluido, mas pode reduzir aquecimento, consumo e oscilações.',
+          '45': '45 FPS: opção intermediária entre economia e fluidez.',
+          '60': '60 FPS: movimento fluido se o aparelho conseguir manter essa taxa de forma estável.',
+          '120': '120 FPS: só vale a pena em tela compatível e se o emulador/jogo conseguir entregar essa taxa; exige mais do aparelho.',
+          'Ilimitado': 'Ilimitado: remove o teto configurado pelo launcher. Pode aumentar aquecimento, consumo e variação de FPS.'
+        };
+        document.getElementById('fpsDesc').textContent = fpsDescriptions[config.fpsLimit] || '';
         fpsTag.textContent = config.fpsLimit === 'Ilimitado' ? 'Ilimitado' : `${config.fpsLimit} FPS`;
 
         vsyncToggle.checked = config.vsync;
@@ -1777,6 +1810,30 @@
 
         renderScaleRange.value = config.renderScale;
         renderScaleVal.textContent = `${config.renderScale}%`;
+        document.getElementById('renderScaleDesc').textContent = config.renderScale >= 95
+          ? 'Quase 100%: imagem mais nítida, com carga gráfica maior.'
+          : config.renderScale >= 80
+            ? 'Escala intermediária: reduz um pouco a carga 3D, com pequena perda de nitidez.'
+            : 'Escala baixa: pode aumentar o desempenho, mas deixa o cenário visivelmente mais borrado.';
+        const shadowDescriptions = {
+          'Desligadas': 'Desligadas: remove sombras dinâmicas quando o jogo respeita essa opção. Menor custo gráfico, aparência menos realista.',
+          'Baixo': 'Baixo: sombras simples, reduzindo o custo de CPU/GPU.',
+          'Médio': 'Médio: mais detalhes e alcance, com custo gráfico moderado.',
+          'Alto': 'Alto: sombras mais detalhadas, mas podem reduzir bastante o FPS.'
+        };
+        document.getElementById('shadowsDesc').textContent = shadowDescriptions[config.shadows] || '';
+        const particleDescriptions = {
+          'Baixo': 'Baixo: reduz detalhes de fumaça, faíscas e efeitos. Pode ajudar em cenas intensas.',
+          'Médio': 'Médio: mantém boa parte dos efeitos com custo intermediário.',
+          'Alto': 'Alto: mais efeitos visuais e partículas, com maior carga gráfica.'
+        };
+        document.getElementById('particlesDesc').textContent = particleDescriptions[config.particles] || '';
+        const aaDescriptions = {
+          'Desligado': 'Desligado: não suaviza bordas; maior nitidez de pixels, mas serrilhados mais visíveis.',
+          'FXAA': 'FXAA: suavização leve e geralmente barata, mas pode deixar a imagem um pouco mais suave.',
+          'SMAA': 'SMAA: costuma preservar melhor os detalhes que FXAA, mas pode ter custo maior dependendo da implementação.'
+        };
+        document.getElementById('aaDesc').textContent = aaDescriptions[config.antiAliasing] || '';
 
         corpseLimitToggle.checked = config.corpseLimit;
         corpseDesc.textContent = config.corpseLimit
