@@ -1098,6 +1098,10 @@ input:focus,select:focus,textarea:focus{border-color:#f02b43!important;box-shado
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
           Winlator / GameHub
         </button>
+        <button class="tab-btn" data-tab="optimizer">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h10M4 17h6"/><circle cx="18" cy="12" r="2"/><circle cx="14" cy="17" r="2"/></svg>
+          PC Game Optimizer
+        </button>
       </nav>
 
       <div class="status-pill">
@@ -1452,6 +1456,77 @@ input:focus,select:focus,textarea:focus{border-color:#f02b43!important;box-shado
               </ul>
             </div>
           </div>
+        </div>
+      </section>
+      
+      <!-- ABA 4: PC GAME OPTIMIZER / PERFIL MASSINHA -->
+      <section id="tab-optimizer" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">PC GAME OPTIMIZER — MASSINHA</div>
+            <span class="badge-chip">Perfis extremos</span>
+          </div>
+          <div class="disclaimer-banner" style="margin-bottom:16px;">
+            <div><strong>Como funciona:</strong> esta etapa prepara um perfil de otimização e um manifesto para orientar alterações compatíveis. Resoluções minúsculas e texturas novas só serão aplicadas de verdade quando houver um pacote específico do jogo e suporte para substituir os arquivos. O launcher não promete FPS nem altera arquivos do jogo nesta versão.</div>
+          </div>
+          <div class="control-box full">
+            <label class="control-label" for="optimizerProfile">Perfil gráfico</label>
+            <select id="optimizerProfile">
+              <option value="ultra-leve">Ultra Leve</option>
+              <option value="medio-leve">Médio Leve</option>
+              <option value="leve">Leve</option>
+              <option value="medio">Médio</option>
+              <option value="alto">Alto</option>
+              <option value="ultra">Ultra</option>
+              <option value="normal">Normal (original)</option>
+            </select>
+            <span class="control-hint" id="optimizerProfileDesc">Prioriza desempenho e reduz detalhes ao mínimo.</span>
+          </div>
+          <div class="controls-grid" style="margin-top:14px;">
+            <div class="control-box">
+              <label class="control-label" for="optimizerResolution">Resolução-alvo experimental</label>
+              <select id="optimizerResolution">
+                <option value="100x200">100 × 200 — extremo</option>
+                <option value="100x360">100 × 360 — extremo</option>
+                <option value="200x340">200 × 340 — muito baixo</option>
+                <option value="320x480">320 × 480 — baixo</option>
+                <option value="640x360">640 × 360 — leve</option>
+                <option value="800x600">800 × 600 — compatibilidade</option>
+                <option value="1280x720">1280 × 720 — HD</option>
+                <option value="original">Resolução original do jogo</option>
+              </select>
+              <span class="control-hint">Alguns jogos não aceitam dimensões tão pequenas; nesse caso, será necessário usar escala de renderização ou mod próprio.</span>
+            </div>
+            <div class="control-box">
+              <label class="control-label" for="optimizerTexture">Estilo das texturas</label>
+              <select id="optimizerTexture">
+                <option value="massinha">Massinha / borrada e simples</option>
+                <option value="low">Muito baixa resolução</option>
+                <option value="compressed">Comprimida</option>
+                <option value="original">Original</option>
+              </select>
+              <span class="control-hint">Texturas substitutas precisam ser criadas e testadas para cada jogo.</span>
+            </div>
+          </div>
+          <div class="control-box full" style="margin-top:14px;">
+            <div class="control-label">Reduções adicionais sugeridas</div>
+            <label class="toggle-row"><span class="control-label">Sombras no mínimo / desligadas</span><input type="checkbox" id="optShadows" checked></label>
+            <label class="toggle-row"><span class="control-label">Partículas e efeitos reduzidos</span><input type="checkbox" id="optParticles" checked></label>
+            <label class="toggle-row"><span class="control-label">Vegetação e objetos distantes simplificados</span><input type="checkbox" id="optWorld" checked></label>
+            <label class="toggle-row"><span class="control-label">Modelos 3D simplificados quando houver substitutos</span><input type="checkbox" id="optModels" checked></label>
+          </div>
+          <div class="compare-grid" style="margin-top:16px;">
+            <div class="compare-card optimized">
+              <h3 style="color:#6ee7b7;">Foco em desempenho</h3>
+              <p style="font-size:.82rem;color:var(--text-muted);">Menos memória gráfica, menos efeitos e menor resolução quando o jogo permitir.</p>
+            </div>
+            <div class="compare-card heavy">
+              <h3 style="color:#fda4af;">Qualidade sacrificada</h3>
+              <p style="font-size:.82rem;color:var(--text-muted);">Imagem pixelada, texturas borradas e visual de massinha nos pacotes compatíveis.</p>
+            </div>
+          </div>
+          <button type="button" class="btn-launch" id="btnPrepareOptimizer" style="margin-top:16px;">PREPARAR PERFIL MASSINHA</button>
+          <p class="control-hint" id="optimizerStatus" style="margin-top:10px;">Nenhum perfil Massinha preparado.</p>
         </div>
       </section>
     </div>
@@ -1969,7 +2044,8 @@ input:focus,select:focus,textarea:focus{border-color:#f02b43!important;box-shado
               cargaGpuEstimada: `${m.gpuLoad}%`,
               vramEstimada: `${m.vramGB} GB`,
               faixaFpsReferencia: `${m.estimatedFpsMin}-${m.estimatedFpsMax} FPS`
-            }
+            },
+            pcGameOptimizer: { ...optimizerConfig, aviso: 'Manifesto de perfil; não aplica texturas ou mods automaticamente.' }
           }, null, 2);
         }
 
@@ -1988,6 +2064,11 @@ input:focus,select:focus,textarea:focus{border-color:#f02b43!important;box-shado
           `Limite de FPS        : ${config.fpsLimit}`,
           `V-Sync               : ${config.vsync ? 'Ligado' : 'Desligado'}`,
           `Limite de Corpos     : ${config.corpseLimit ? 'Reduzido (Mais FPS)' : 'Padrão'}`,
+          `PC Game Optimizer    : ${optimizerConfig.profile}`,
+          `Alvo experimental    : ${optimizerConfig.resolution}`,
+          `Estilo de textura     : ${optimizerConfig.texture}`,
+          `Reduções              : sombras=${optimizerConfig.shadows}, partículas=${optimizerConfig.particles}, mundo=${optimizerConfig.world}, modelos=${optimizerConfig.models}`,
+          'Aviso: perfil exportado; não altera arquivos do jogo automaticamente.',
           '--------------------------------------------------',
           `Impacto Estimado GPU : ${m.gpuLoad}%`,
           `VRAM Estimada        : ${m.vramGB} GB (${m.totalVramMB} MB)`,
@@ -2124,6 +2205,65 @@ input:focus,select:focus,textarea:focus{border-color:#f02b43!important;box-shado
           paydaySlides[paydaySlideIndex].classList.add('is-active');
         }, 5500);
       }
+
+      // PC Game Optimizer: prepara preferências exportáveis, sem fingir aplicar mods ao jogo.
+      const optimizerDefaults = {
+        profile: 'ultra-leve', resolution: '100x200', texture: 'massinha',
+        shadows: true, particles: true, world: true, models: true
+      };
+      let optimizerConfig = { ...optimizerDefaults };
+      const optimizerDescriptions = {
+        'ultra-leve': 'Prioriza desempenho ao máximo: texturas mínimas, efeitos desligados e resolução experimental minúscula.',
+        'medio-leve': 'Muito econômico, mantendo um pouco mais de definição.',
+        'leve': 'Baixa qualidade e consumo reduzido.',
+        'medio': 'Equilíbrio entre qualidade e desempenho.',
+        'alto': 'Mais detalhes e texturas maiores; exige mais do aparelho.',
+        'ultra': 'Qualidade elevada; indicado apenas para hardware forte.',
+        'normal': 'Mantém a intenção visual original do jogo.'
+      };
+      const optimizerProfile = document.getElementById('optimizerProfile');
+      const optimizerResolution = document.getElementById('optimizerResolution');
+      const optimizerTexture = document.getElementById('optimizerTexture');
+      const optimizerProfileDesc = document.getElementById('optimizerProfileDesc');
+      function syncOptimizerControls() {
+        optimizerProfile.value = optimizerConfig.profile;
+        optimizerResolution.value = optimizerConfig.resolution;
+        optimizerTexture.value = optimizerConfig.texture;
+        document.getElementById('optShadows').checked = optimizerConfig.shadows;
+        document.getElementById('optParticles').checked = optimizerConfig.particles;
+        document.getElementById('optWorld').checked = optimizerConfig.world;
+        document.getElementById('optModels').checked = optimizerConfig.models;
+        optimizerProfileDesc.textContent = optimizerDescriptions[optimizerConfig.profile];
+      }
+      optimizerProfile.addEventListener('change', () => {
+        optimizerConfig.profile = optimizerProfile.value;
+        const map = {
+          'ultra-leve': ['100x200','massinha','Baixo','Desligadas','Baixo',30,45],
+          'medio-leve': ['100x360','massinha','Baixo','Desligadas','Baixo',30,55],
+          'leve': ['200x340','low','Baixo','Desligadas','Baixo',30,65],
+          'medio': ['640x360','compressed','Médio','Baixo','Médio',45,75],
+          'alto': ['800x600','compressed','Alto','Médio','Médio',60,85],
+          'ultra': ['1280x720','original','Ultra','Alto','Alto',60,100],
+          'normal': ['original','original','Médio','Médio','Médio',60,100]
+        }[optimizerConfig.profile];
+        [optimizerConfig.resolution,optimizerConfig.texture,config.textureQuality,config.shadows,config.particles,config.fpsLimit,config.renderScale] = map;
+        detectPresetMatch();
+        syncUI();
+        syncOptimizerControls();
+      });
+      optimizerResolution.addEventListener('change', () => optimizerConfig.resolution = optimizerResolution.value);
+      optimizerTexture.addEventListener('change', () => optimizerConfig.texture = optimizerTexture.value);
+      [['optShadows','shadows'],['optParticles','particles'],['optWorld','world'],['optModels','models']].forEach(([id,key]) => {
+        document.getElementById(id).addEventListener('change', e => optimizerConfig[key] = e.target.checked);
+      });
+      document.getElementById('btnPrepareOptimizer').addEventListener('click', () => {
+        const description = optimizerDescriptions[optimizerConfig.profile];
+        document.getElementById('optimizerStatus').textContent =
+          'Perfil preparado: ' + optimizerConfig.profile + ' | alvo ' + optimizerConfig.resolution +
+          ' | textura ' + optimizerConfig.texture + '. Exporte o perfil para gerar o manifesto.';
+        showToast('Perfil Massinha preparado para exportação.');
+      });
+      syncOptimizerControls();
 
       // Inicializa interface
       syncUI();
