@@ -1446,7 +1446,7 @@
         <div style="display:flex; flex-direction:column; gap:10px; margin-top:18px;">
           <button type="button" class="btn-launch" id="btnLaunchApply">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-            INICIAR / APLICAR CONFIGURAÇÃO
+            PREPARAR / EXPORTAR PERFIL
           </button>
 
           <button type="button" class="btn-reset" id="btnResetDefaults">
@@ -1463,8 +1463,8 @@
     <div class="modal">
       <div class="modal-header">
         <div>
-          <h2 id="modalTitle" style="font-size:1.05rem; font-weight:800; letter-spacing:0.04em;">CONFIGURAÇÃO PRONTA PARA APLICAR</h2>
-          <p style="font-size:0.78rem; color:var(--text-muted);">Copie ou baixe o perfil gerado para usar no seu setup ou emulador.</p>
+          <h2 id="modalTitle" style="font-size:1.05rem; font-weight:800; letter-spacing:0.04em;">PERFIL PRONTO PARA EXPORTAR</h2>
+          <p style="font-size:0.78rem; color:var(--text-muted);">Este arquivo é um resumo/backup das escolhas do Launcher. Ele ainda não altera os arquivos do PAYDAY 2 nem as opções do Winlator/GameHub.</p>
         </div>
         <button type="button" class="modal-close" id="btnCloseModal" aria-label="Fechar">&times;</button>
       </div>
@@ -1472,7 +1472,7 @@
       <div class="modal-body">
         <div class="segmented" id="exportFormatGroup">
           <button type="button" class="seg-btn active" data-format="text">Resumo em Texto</button>
-          <button type="button" class="seg-btn" data-format="json">Arquivo JSON</button>
+          <button type="button" class="seg-btn" data-format="json">Backup JSON das opções</button>
         </div>
 
         <pre class="code-preview" id="exportPreview"></pre>
@@ -1963,6 +1963,7 @@
       document.getElementById('btnLaunchApply').addEventListener('click', () => {
         renderExportPreview();
         summaryModal.classList.add('open');
+        showToast('Perfil preparado. Ainda não foi aplicado ao jogo.');
       });
 
       document.getElementById('btnResetDefaults').addEventListener('click', () => {
