@@ -1048,7 +1048,19 @@ input:focus,select:focus,textarea:focus{border-color:#f02b43!important;box-shado
 .preset-card[data-preset="custom"] .preset-meta{color:#b9a2ff}
 @media(max-width:680px){.preset-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.preset-card{padding:12px}.preset-name{font-size:.85rem}.preset-sub{font-size:.72rem}}
 
-  </style>
+  
+/* Apresentação automática das artes PAYDAY 2 no banner principal */
+.hero-banner{isolation:isolate;min-height:280px}
+.payday-hero-slideshow{position:absolute;inset:0;z-index:0;overflow:hidden;background:#09070a}
+.payday-hero-slide{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 35%;opacity:0;transform:scale(1.035);transition:opacity 1.2s ease,transform 7s ease}
+.payday-hero-slide.is-active{opacity:.68;transform:scale(1)}
+.hero-overlay{z-index:1;background:linear-gradient(90deg,rgba(7,5,8,.94) 0%,rgba(7,5,8,.7) 48%,rgba(7,5,8,.22) 100%),linear-gradient(0deg,rgba(7,5,8,.92),transparent 72%)}
+.hero-svg-art{z-index:1;opacity:.12}
+.hero-content{z-index:2}
+@media(max-width:680px){.hero-banner{min-height:250px}.payday-hero-slide{object-position:center center}}
+@media(prefers-reduced-motion:reduce){.payday-hero-slide{transition:none}}
+
+</style>
 </head>
 <body>
 
@@ -1099,6 +1111,12 @@ input:focus,select:focus,textarea:focus{border-color:#f02b43!important;box-shado
     <!-- BANNER TEMÁTICO PAYDAY 2 -->
     <section class="hero-banner" aria-label="Banner Temático Payday 2">
       <img id="customBannerImg" class="hero-bg-custom" alt="Arte personalizada do Payday 2" />
+      <div class="payday-hero-slideshow" aria-hidden="true">
+        <img class="payday-hero-slide is-active" src="images/payday-heisters.jpg" alt="" />
+        <img class="payday-hero-slide" src="images/payday-crimewave.webp" alt="" />
+        <img class="payday-hero-slide" src="images/payday-icon.jpg" alt="" />
+        <img class="payday-hero-slide" src="images/payday-police.jpg" alt="" />
+      </div>
 
       <!-- Arte Vetorial Estilizada Temática (Máscara de Palhaço & Crime.net) -->
       <svg class="hero-svg-art" viewBox="0 0 1200 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -2094,6 +2112,18 @@ input:focus,select:focus,textarea:focus{border-color:#f02b43!important;box-shado
       const bannerReset = document.getElementById('btnClearBanner');
       if (bannerPicker) bannerPicker.hidden = true;
       if (bannerReset) bannerReset.hidden = true;
+
+
+      // Rotação automática das artes PAYDAY 2 no banner. Não requer seleção do usuário.
+      const paydaySlides = Array.from(document.querySelectorAll('.payday-hero-slide'));
+      if (paydaySlides.length > 1) {
+        let paydaySlideIndex = 0;
+        window.setInterval(() => {
+          paydaySlides[paydaySlideIndex].classList.remove('is-active');
+          paydaySlideIndex = (paydaySlideIndex + 1) % paydaySlides.length;
+          paydaySlides[paydaySlideIndex].classList.add('is-active');
+        }, 5500);
+      }
 
       // Inicializa interface
       syncUI();
