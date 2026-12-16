@@ -1040,6 +1040,14 @@ input:focus,select:focus,textarea:focus{border-color:#f02b43!important;box-shado
  .payday-gallery-card img{height:105px}
 }
 
+  
+.preset-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.preset-card[data-preset="light"] .preset-meta{color:#55d6a2}
+.preset-card[data-preset="medium"] .preset-meta{color:#e8b45b}
+.preset-card[data-preset="high"] .preset-meta,.preset-card[data-preset="ultra"] .preset-meta{color:#ff6878}
+.preset-card[data-preset="custom"] .preset-meta{color:#b9a2ff}
+@media(max-width:680px){.preset-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.preset-card{padding:12px}.preset-name{font-size:.85rem}.preset-sub{font-size:.72rem}}
+
   </style>
 </head>
 <body>
@@ -1188,23 +1196,12 @@ input:focus,select:focus,textarea:focus{border-color:#f02b43!important;box-shado
           </div>
 
           <div class="preset-grid">
-            <button type="button" class="preset-card" data-preset="performance">
-              <div class="preset-name">Desempenho Máximo</div>
-              <div class="preset-sub">Foco total em FPS estável. Reduz resolução, texturas baixas e desliga sombras pesadas.</div>
-              <div class="preset-meta">Foco em FPS • Baixo Uso de VRAM</div>
-            </button>
-
-            <button type="button" class="preset-card active" data-preset="balanced">
-              <div class="preset-name">Equilibrado</div>
-              <div class="preset-sub">Ótima nitidez em 720p com texturas médias e fluidez sólida para a maioria das placas.</div>
-              <div class="preset-meta">Custo-Benefício • 60 FPS Alvo</div>
-            </button>
-
-            <button type="button" class="preset-card" data-preset="quality">
-              <div class="preset-name">Qualidade Visual</div>
-              <div class="preset-sub">Full HD 1080p, texturas no Ultra, sombras altas e 100% de escala de renderização.</div>
-              <div class="preset-meta">Fidelidade Máxima • Alto Impacto</div>
-            </button>
+            <button type="button" class="preset-card" data-preset="light"><div class="preset-name">Leve</div><div class="preset-sub">Prioriza FPS: 800×600, texturas baixas, sombras desligadas e poucos efeitos.</div><div class="preset-meta">Mínimo consumo • PCs modestos</div></button>
+            <button type="button" class="preset-card active" data-preset="normal"><div class="preset-name">Normal</div><div class="preset-sub">Configuração equilibrada para jogar com boa fluidez e imagem nítida.</div><div class="preset-meta">Equilíbrio • 720p / 60 FPS</div></button>
+            <button type="button" class="preset-card" data-preset="medium"><div class="preset-name">Médio</div><div class="preset-sub">Melhora texturas e efeitos mantendo resolução HD e carga moderada.</div><div class="preset-meta">Qualidade intermediária</div></button>
+            <button type="button" class="preset-card" data-preset="high"><div class="preset-name">Alto</div><div class="preset-sub">Mais detalhes, sombras e efeitos. Requer mais GPU e memória.</div><div class="preset-meta">Alta qualidade • Maior consumo</div></button>
+            <button type="button" class="preset-card" data-preset="ultra"><div class="preset-name">Ultra</div><div class="preset-sub">Configuração máxima disponível no launcher. Pode ficar pesado ou não ser suportado.</div><div class="preset-meta">Máxima qualidade • Exige hardware forte</div></button>
+            <button type="button" class="preset-card" data-preset="custom"><div class="preset-name">Personalizado</div><div class="preset-sub">Ajuste cada opção manualmente e monte seu próprio perfil.</div><div class="preset-meta">Configuração manual</div></button>
           </div>
         </div>
 
@@ -1553,54 +1550,23 @@ input:focus,select:focus,textarea:focus{border-color:#f02b43!important;box-shado
     (() => {
       // Estado padrão do Launcher
       const DEFAULT_CONFIG = {
-        preset: 'balanced',
-        resolution: '1280x720',
-        displayMode: 'Tela Cheia',
-        textureQuality: 'Médio',
-        fpsLimit: '60',
-        vsync: false,
-        shadows: 'Baixo',
-        particles: 'Médio',
-        renderScale: 85,
-        antiAliasing: 'FXAA',
-        corpseLimit: true
+        preset: 'normal', resolution: '1280x720', displayMode: 'Tela Cheia',
+        textureQuality: 'Médio', fpsLimit: '60', vsync: false, shadows: 'Baixo',
+        particles: 'Médio', renderScale: 85, antiAliasing: 'FXAA', corpseLimit: true
       };
 
       const PRESETS = {
-        performance: {
-          preset: 'performance',
-          resolution: '800x600',
-          displayMode: 'Tela Cheia',
-          textureQuality: 'Baixo',
-          fpsLimit: '60',
-          vsync: false,
-          shadows: 'Desligadas',
-          particles: 'Baixo',
-          renderScale: 70,
-          antiAliasing: 'Desligado',
-          corpseLimit: true
-        },
-        balanced: { ...DEFAULT_CONFIG },
-        quality: {
-          preset: 'quality',
-          resolution: '1920x1080',
-          displayMode: 'Tela Cheia',
-          textureQuality: 'Ultra',
-          fpsLimit: 'Ilimitado',
-          vsync: true,
-          shadows: 'Alto',
-          particles: 'Alto',
-          renderScale: 100,
-          antiAliasing: 'SMAA',
-          corpseLimit: false
-        }
+        light: { preset:'light', resolution:'800x600', displayMode:'Tela Cheia', textureQuality:'Baixo', fpsLimit:'30', vsync:false, shadows:'Desligadas', particles:'Baixo', renderScale:60, antiAliasing:'Desligado', corpseLimit:true },
+        normal: { ...DEFAULT_CONFIG },
+        medium: { preset:'medium', resolution:'1280x720', displayMode:'Tela Cheia', textureQuality:'Médio', fpsLimit:'60', vsync:false, shadows:'Médio', particles:'Médio', renderScale:85, antiAliasing:'FXAA', corpseLimit:true },
+        high: { preset:'high', resolution:'1600x900', displayMode:'Tela Cheia', textureQuality:'Alto', fpsLimit:'60', vsync:false, shadows:'Alto', particles:'Alto', renderScale:95, antiAliasing:'SMAA', corpseLimit:false },
+        ultra: { preset:'ultra', resolution:'1920x1080', displayMode:'Tela Cheia', textureQuality:'Ultra', fpsLimit:'Ilimitado', vsync:true, shadows:'Alto', particles:'Alto', renderScale:100, antiAliasing:'SMAA', corpseLimit:false },
+        custom: { ...DEFAULT_CONFIG, preset:'custom' }
       };
 
       const PRESET_LABELS = {
-        performance: 'Desempenho Máximo',
-        balanced: 'Equilibrado',
-        quality: 'Qualidade Visual',
-        custom: 'Personalizado'
+        light:'Leve', normal:'Normal', medium:'Médio', high:'Alto',
+        ultra:'Ultra', custom:'Personalizado'
       };
 
       let config = loadSavedConfig();
